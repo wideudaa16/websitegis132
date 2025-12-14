@@ -1,0 +1,1 @@
+var json_RumahRT01_18 = {"type":"FeatureCollection","name":"RumahRT01_18","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"id":"1","Nama":"Raisul Umam","RW":"1","RT":"1"},"geometry":{"type":"Point","coordinates":[109.20751273340602,-7.420980019811895]}}]}

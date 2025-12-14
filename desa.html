@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desa - Peta Interaktif Wilayah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- QGIS Map CSS -->
+  <link rel="stylesheet" href="css/leaflet.css">
+  <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+  <link rel="stylesheet" href="css/L.Control.Locate.min.css">
+  <link rel="stylesheet" href="css/qgis2web.css">
+  <link rel="stylesheet" href="css/fontawesome-all.min.css">
+  <link rel="stylesheet" href="css/leaflet-search.css">
+  <link rel="stylesheet" href="css/leaflet.photon.css">
+  <link rel="stylesheet" href="css/desa.css">
+  
+  <style>
+    #map {
+      width: 100%;
+      height: 500px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+    }
+
+    /* Header Animations */
+    @keyframes blob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(20px, -20px) scale(1.1); }
+      50% { transform: translate(-20px, 20px) scale(0.9); }
+      75% { transform: translate(20px, 20px) scale(1.05); }
+    }
+    
+    .animate-blob {
+      animation: blob 8s infinite;
+    }
+    
+    .animation-delay-2000 {
+      animation-delay: 2s;
+    }
+    
+    .animation-delay-4000 {
+      animation-delay: 4s;
+    }
+    
+    @keyframes bounce-slow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .animate-bounce-slow {
+      animation: bounce-slow 3s ease-in-out infinite;
+    }
+    
+    @keyframes wave {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    
+    .wave-animation {
+      animation: wave 15s linear infinite;
+    }
+    
+    @keyframes slideInFromLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-50px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes slideInFromRight {
+      0% {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes fadeInDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .header-logo {
+      animation: slideInFromLeft 0.8s ease-out;
+    }
+    
+    .header-title {
+      animation: fadeInDown 0.8s ease-out 0.2s backwards;
+    }
+    
+    .nav-menu a {
+      animation: fadeInDown 0.6s ease-out backwards;
+    }
+    
+    .nav-menu a:nth-child(1) { animation-delay: 0.3s; }
+    .nav-menu a:nth-child(2) { animation-delay: 0.4s; }
+    .nav-menu a:nth-child(3) { animation-delay: 0.5s; }
+    .nav-menu a:nth-child(4) { animation-delay: 0.6s; }
+    
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 3px;
+      background: white;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 2px;
+    }
+    
+    .nav-link:hover::before,
+    .nav-link.active::before {
+      width: 100%;
+    }
+    
+    .nav-link {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    
+    .nav-link:hover {
+      transform: translateY(-2px);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    
+    .nav-link.active {
+      font-weight: 700;
+    }
+    
+    .hover-scale {
+      transition: transform 0.3s ease;
+    }
+    
+    .hover-scale:hover {
+      transform: scale(1.1) rotate(90deg);
+    }
+    
+    #main-header {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    #main-header.scrolled {
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+    }
+    
+    .mobile-nav-menu a {
+      animation: slideInFromRight 0.4s ease-out backwards;
+    }
+    
+    .mobile-nav-menu a:nth-child(1) { animation-delay: 0.1s; }
+    .mobile-nav-menu a:nth-child(2) { animation-delay: 0.2s; }
+    .mobile-nav-menu a:nth-child(3) { animation-delay: 0.3s; }
+    .mobile-nav-menu a:nth-child(4) { animation-delay: 0.4s; }
+
+    /* Content Animations */
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .page-content h2 {
+      animation: scaleIn 0.8s ease-out;
+    }
+
+    .page-content > div > p {
+      animation: fadeInUp 0.8s ease-out 0.2s backwards;
+    }
+
+    .map-wrapper {
+      animation: fadeInUp 0.8s ease-out 0.4s backwards;
+      transition: all 0.3s ease;
+    }
+
+    .map-wrapper:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+    }
+
+    .info-card {
+      animation: fadeInUp 0.8s ease-out 0.6s backwards;
+      transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+    }
+
+    .info-stat {
+      transition: all 0.3s ease;
+    }
+
+    .info-stat:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    }
+
+    .info-stat:hover p {
+      color: white !important;
+    }
+  </style>
+</head>
+<body class="h-full">
+  <div id="app" class="h-full w-full flex flex-col" style="background: linear-gradient(to bottom right, #f0f4ff, #e0e7ff);">
+    <!-- Header -->
+    <header id="main-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" class="shadow-lg relative overflow-hidden">
+      <!-- Animated Background Pattern -->
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-0 left-0 w-32 h-32 bg-white rounded-full blur-3xl animate-blob"></div>
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white rounded-full blur-3xl animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-0 left-1/2 w-32 h-32 bg-white rounded-full blur-3xl animate-blob animation-delay-4000"></div>
+      </div>
+      
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 relative z-10">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3 header-logo">
+            <svg class="w-10 h-10 text-white animate-bounce-slow" fill="currentColor" viewbox="0 0 24 24">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+            </svg>
+            <h1 id="site-title" class="text-2xl font-bold text-white header-title">Peta Interaktif Wilayah</h1>
+          </div>
+          <nav class="hidden md:flex space-x-6 nav-menu">
+            <a href="index.html" class="nav-link text-white font-medium py-2">Beranda</a>
+            <a href="desa.html" class="nav-link text-white font-medium py-2 active">Desa</a>
+            <a href="kecamatan.html" class="nav-link text-white font-medium py-2">Kecamatan</a>
+            <a href="tentang.html" class="nav-link text-white font-medium py-2">Tentang</a>
+          </nav>
+          <button id="mobile-menu-btn" class="md:hidden text-white hover-scale">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+        <nav id="mobile-menu" class="md:hidden mt-4 space-y-2 hidden mobile-nav-menu">
+          <a href="index.html" class="block nav-link text-white font-medium py-2">Beranda</a>
+          <a href="desa.html" class="block nav-link text-white font-medium py-2 active">Desa</a>
+          <a href="kecamatan.html" class="block nav-link text-white font-medium py-2">Kecamatan</a>
+          <a href="tentang.html" class="block nav-link text-white font-medium py-2">Tentang</a>
+        </nav>
+      </div>
+      
+      <!-- Animated wave at bottom -->
+      <div class="absolute bottom-0 left-0 right-0">
+        <svg class="wave-animation" viewBox="0 0 1440 100" xmlns="http://www.w3.org/2000/svg">
+          <path fill="rgba(255,255,255,0.1)" d="M0,32L48,37.3C96,43,192,53,288,56C384,59,480,53,576,48C672,43,768,37,864,42.7C960,48,1056,64,1152,69.3C1248,75,1344,69,1392,66.7L1440,64L1440,100L1392,100C1344,100,1248,100,1152,100C1056,100,960,100,864,100C768,100,672,100,576,100C480,100,384,100,288,100C192,100,96,100,48,100L0,100Z"></path>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="desa-page" class="page-content fade-in">
+          <div class="text-center mb-8">
+            <h2 id="desa-title" class="text-4xl font-bold mb-4" style="color: #667eea;">Peta Wilayah Desa Pasir Kidul</h2>
+            <p class="text-lg" style="color: #4a5568;">Peta interaktif wilayah desa terintegrasi dengan QGIS</p>
+          </div>
+          
+          <!-- QGIS Map Container -->
+          <div class="map-wrapper">
+            <div id="map"></div>
+          </div>
+          
+          <div class="mt-8 bg-white rounded-xl shadow-lg p-6 info-card">
+            <h3 class="text-xl font-bold mb-4" style="color: #667eea;">
+              <i class="fas fa-info-circle mr-2"></i>Informasi Tambahan
+            </h3>
+            <div class="grid md:grid-cols-3 gap-4">
+              <div class="info-stat text-center p-4 rounded-lg" style="background: linear-gradient(135deg, #f0f4ff, #e0e7ff);">
+                <div class="mb-2">
+                  <i class="fas fa-map-marked-alt text-3xl" style="color: #667eea;"></i>
+                </div>
+                <p class="text-sm font-medium mb-1" style="color: #4a5568;">Luas Wilayah</p>
+                <p class="text-2xl font-bold" style="color: #667eea;">1,09 km²</p>
+              </div>
+              <div class="info-stat text-center p-4 rounded-lg" style="background: linear-gradient(135deg, #f0f4ff, #e0e7ff);">
+                <div class="mb-2">
+                  <i class="fas fa-users text-3xl" style="color: #667eea;"></i>
+                </div>
+                <p class="text-sm font-medium mb-1" style="color: #4a5568;">Jumlah Penduduk</p>
+                <p class="text-2xl font-bold" style="color: #667eea;">8,542</p>
+              </div>
+              <div class="info-stat text-center p-4 rounded-lg" style="background: linear-gradient(135deg, #f0f4ff, #e0e7ff);">
+                <div class="mb-2">
+                  <i class="fas fa-home text-3xl" style="color: #667eea;"></i>
+                </div>
+                <p class="text-sm font-medium mb-1" style="color: #4a5568;">Jumlah RW</p>
+                <p class="text-2xl font-bold" style="color: #667eea;">7 RW</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" class="mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <p class="text-center text-white text-sm">© 2025 Peta Interaktif Wilayah - Geographic Information System</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- QGIS Map Scripts -->
+  <script src="js/qgis2web_expressions.js"></script>
+  <script src="js/leaflet.js"></script>
+  <script src="js/L.Control.Layers.Tree.min.js"></script>
+  <script src="js/L.Control.Locate.min.js"></script>
+  <script src="js/multi-style-layer.js"></script>
+  <script src="js/leaflet-svg-shape-markers.min.js"></script>
+  <script src="js/leaflet.rotatedMarker.js"></script>
+  <script src="js/leaflet.pattern.js"></script>
+  <script src="js/leaflet-hash.js"></script>
+  <script src="js/Autolinker.min.js"></script>
+  <script src="js/rbush.min.js"></script>
+  <script src="js/labelgun.min.js"></script>
+  <script src="js/labels.js"></script>
+  <script src="js/leaflet.photon.js"></script>
+  <script src="js/leaflet-search.js"></script>
+  
+  <!-- Data Scripts - All 28 Layers -->
+  <script src="data/BatasWilayahPasirKidulbatas_wilayah_1.js"></script>
+  <script src="data/WilayahRW_2.js"></script>
+  <script src="data/WilayahRT_3.js"></script>
+  <script src="data/Bangunan_4.js"></script>
+  <script src="data/LahanKosong_5.js"></script>
+  <script src="data/Sawah_6.js"></script>
+  <script src="data/Lapangan_7.js"></script>
+  <script src="data/Pohon_8.js"></script>
+  <script src="data/Kolam_9.js"></script>
+  <script src="data/Sungaisungai_10.js"></script>
+  <script src="data/JalanProvinsiKabupaten_11.js"></script>
+  <script src="data/JalanDesa_12.js"></script>
+  <script src="data/JalanRWRT_13.js"></script>
+  <script src="data/Jalan_14.js"></script>
+  <script src="data/RumahSaya_15.js"></script>
+  <script src="data/RumahKetuaRT_16.js"></script>
+  <script src="data/RumahKetuaRW_17.js"></script>
+  <script src="data/KantorPemerintahan_18.js"></script>
+  <script src="data/Sekolah_19.js"></script>
+  <script src="data/FasilitasKesehatan_20.js"></script>
+  <script src="data/Lapangan_21.js"></script>
+  <script src="data/Makam_22.js"></script>
+  <script src="data/TempatIbadah_23.js"></script>
+  <script src="data/UMKM_24.js"></script>
+  <script src="data/Jembatan_25.js"></script>
+  <script src="data/TempatPembuanganSampah_26.js"></script>
+  <script src="data/SPBU_27.js"></script>
+  <script src="data/Point_28.js"></script>
+  
+  <!-- QGIS Map Initialization -->
+  <script>
+    // Highlight feature function
+    var highlightLayer;
+    function highlightFeature(e) {
+        highlightLayer = e.target;
+        if (e.target.feature.geometry.type === 'LineString' || e.target.feature.geometry.type === 'MultiLineString') {
+          highlightLayer.setStyle({ color: 'rgba(255, 255, 0, 1.00)' });
+        } else {
+          highlightLayer.setStyle({ fillColor: 'rgba(255, 255, 0, 1.00)', fillOpacity: 1 });
+        }
+        highlightLayer.openPopup();
+    }
+    
+    // Initialize map
+    var map = L.map('map', {
+        zoomControl:false, maxZoom:28, minZoom:1
+    }).fitBounds([[-7.42328393049913,109.19938712693207],[-7.417352216025963,109.2109723050731]]);
+    
+    var hash = new L.Hash(map);
+    map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+    var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+    
+    // Helper functions
+    function removeEmptyRowsFromPopupContent(content, feature) {
+     var tempDiv = document.createElement('div');
+     tempDiv.innerHTML = content;
+     var rows = tempDiv.querySelectorAll('tr');
+     for (var i = 0; i < rows.length; i++) {
+         var td = rows[i].querySelector('td.visible-with-data');
+         var key = td ? td.id : '';
+         if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+             rows[i].parentNode.removeChild(rows[i]);
+         }
+     }
+     return tempDiv.innerHTML;
+    }
+    
+    function addClassToPopupIfMedia(content, popup) {
+        var tempDiv = document.createElement('div');
+        tempDiv.innerHTML = content;
+        var imgTd = tempDiv.querySelector('td img');
+        if (imgTd) {
+            var src = imgTd.getAttribute('src');
+            if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                popup._contentNode.classList.add('media');
+                setTimeout(function() { popup.update(); }, 10);   
+            } } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                var audio = document.createElement('audio');
+                audio.controls = true;
+                audio.src = src;
+                imgTd.parentNode.replaceChild(audio, imgTd);
+                popup._contentNode.classList.add('media');
+                setTimeout(function() { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
+            } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                var video = document.createElement('video');
+                video.controls = true;
+                video.src = src;
+                video.style.width = "400px";
+                video.style.height = "300px";
+                imgTd.parentNode.replaceChild(video, imgTd);
+                popup._contentNode.classList.add('media');
+                video.addEventListener('loadedmetadata', function() { popup.update(); });
+                setTimeout(function() { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
+                    }
+    }
+    
+    // Add controls
+    var zoomControl = L.control.zoom({ position: 'topleft' }).addTo(map);
+    L.control.locate({locateOptions: {maxZoom: 19}}).addTo(map);
+    var bounds_group = new L.featureGroup([]);
+    function setBounds() {}
+    
+    // Base Layer: Google Maps
+    map.createPane('pane_GoogleMaps_0');
+    map.getPane('pane_GoogleMaps_0').style.zIndex = 400;
+    var layer_GoogleMaps_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        pane: 'pane_GoogleMaps_0', opacity: 1.0, attribution: '', minZoom: 1, maxZoom: 28,
+    });
+    map.addLayer(layer_GoogleMaps_0);
+    
+    // Layer 1: Batas Wilayah
+    function pop_BatasWilayahPasirKidulbatas_wilayah_1(feature, layer) {
+        layer.on({
+            mouseout: function(e) {
+                for (var i in e.target._eventParents) {
+                    if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                        e.target._eventParents[i].resetStyle(e.target);
+                    }
+                }
+                if (typeof layer.closePopup == 'function') { layer.closePopup(); } 
+                else { layer.eachLayer(function(feature){ feature.closePopup() }); }
+            },
+            mouseover: highlightFeature,
+        });
+        var popupContent = '<table><tr><th scope="row">Nama</th><td>' + (feature.properties['Nama'] !== null ? autolinker.link(String(feature.properties['Nama'])) : '') + '</td></tr><tr><th scope="row">Lurah</th><td>' + (feature.properties['Lurah'] !== null ? autolinker.link(String(feature.properties['Lurah'])) : '') + '</td></tr></table>';
+        layer.on('popupopen', function(e) { addClassToPopupIfMedia(popupContent, e.popup); });
+        layer.bindPopup(popupContent, { maxHeight: 400 });
+    }
+    function style_BatasWilayahPasirKidulbatas_wilayah_1_0() {
+        return { pane: 'pane_BatasWilayahPasirKidulbatas_wilayah_1', opacity: 1, color: 'rgba(0,0,0,1.0)', dashArray: '5.0,1.0,2.0,1.0,2.0,1.0', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fillOpacity: 0, interactive: true, }
+    }
+    map.createPane('pane_BatasWilayahPasirKidulbatas_wilayah_1');
+    map.getPane('pane_BatasWilayahPasirKidulbatas_wilayah_1').style.zIndex = 401;
+    var layer_BatasWilayahPasirKidulbatas_wilayah_1 = new L.geoJson(json_BatasWilayahPasirKidulbatas_wilayah_1, {
+        attribution: '', interactive: true, dataVar: 'json_BatasWilayahPasirKidulbatas_wilayah_1',
+        layerName: 'layer_BatasWilayahPasirKidulbatas_wilayah_1', pane: 'pane_BatasWilayahPasirKidulbatas_wilayah_1',
+        onEachFeature: pop_BatasWilayahPasirKidulbatas_wilayah_1, style: style_BatasWilayahPasirKidulbatas_wilayah_1_0,
+    });
+    bounds_group.addLayer(layer_BatasWilayahPasirKidulbatas_wilayah_1);
+    map.addLayer(layer_BatasWilayahPasirKidulbatas_wilayah_1);
+
+    // Layer 2: Wilayah RW
+    function pop_WilayahRW_2(feature, layer) {
+        layer.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof layer.closePopup == 'function') { layer.closePopup(); } else { layer.eachLayer(function(feature){ feature.closePopup() }); } }, mouseover: highlightFeature, });
+        var popupContent = '<table><tr><th scope="row">Desa</th><td>' + (feature.properties['Desa'] !== null ? autolinker.link(String(feature.properties['Desa'])) : '') + '</td></tr><tr><th scope="row">RW</th><td>' + (feature.properties['RW'] !== null ? autolinker.link(String(feature.properties['RW'])) : '') + '</td></tr><tr><th scope="row">Nama_RW</th><td>' + (feature.properties['Nama_RW'] !== null ? autolinker.link(String(feature.properties['Nama_RW'])) : '') + '</td></tr></table>';
+        layer.on('popupopen', function(e) { addClassToPopupIfMedia(popupContent, e.popup); });
+        layer.bindPopup(popupContent, { maxHeight: 400 });
+    }
+    function style_WilayahRW_2_0() { return { pane: 'pane_WilayahRW_2', opacity: 1, color: 'rgba(0,0,0,1.0)', dashArray: '5.0,1.0,2.0,1.0,2.0,1.0', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(138,95,95,0.0)', interactive: true, } }
+    map.createPane('pane_WilayahRW_2');
+    map.getPane('pane_WilayahRW_2').style.zIndex = 402;
+    var layer_WilayahRW_2 = new L.geoJson(json_WilayahRW_2, { attribution: '', interactive: true, dataVar: 'json_WilayahRW_2', layerName: 'layer_WilayahRW_2', pane: 'pane_WilayahRW_2', onEachFeature: pop_WilayahRW_2, style: style_WilayahRW_2_0, });
+    bounds_group.addLayer(layer_WilayahRW_2);
+    map.addLayer(layer_WilayahRW_2);
+
+    // Layer 3: Wilayah RT
+    function pop_WilayahRT_3(feature, layer) {
+        layer.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof layer.closePopup == 'function') { layer.closePopup(); } else { layer.eachLayer(function(feature){ feature.closePopup() }); } }, mouseover: highlightFeature, });
+        var popupContent = '<table><tr><th scope="row">RW</th><td>' + (feature.properties['RW'] !== null ? autolinker.link(String(feature.properties['RW'])) : '') + '</td></tr><tr><th scope="row">RT</th><td>' + (feature.properties['RT'] !== null ? autolinker.link(String(feature.properties['RT'])) : '') + '</td></tr><tr><th scope="row">Nama_RT</th><td>' + (feature.properties['Nama_RT'] !== null ? autolinker.link(String(feature.properties['Nama_RT'])) : '') + '</td></tr></table>';
+        layer.on('popupopen', function(e) { addClassToPopupIfMedia(popupContent, e.popup); });
+        layer.bindPopup(popupContent, { maxHeight: 400 });
+    }
+    function style_WilayahRT_3_0() { return { pane: 'pane_WilayahRT_3', interactive: true, } }
+    function style_WilayahRT_3_1() { return { pane: 'pane_WilayahRT_3', opacity: 1, color: 'rgba(0,0,0,1.0)', dashArray: '5.0,1.0,2.0,1.0,2.0,1.0', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fillOpacity: 0, interactive: true, } }
+    map.createPane('pane_WilayahRT_3');
+    map.getPane('pane_WilayahRT_3').style.zIndex = 403;
+    var layer_WilayahRT_3 = new L.geoJson.multiStyle(json_WilayahRT_3, { attribution: '', interactive: true, dataVar: 'json_WilayahRT_3', layerName: 'layer_WilayahRT_3', pane: 'pane_WilayahRT_3', onEachFeature: pop_WilayahRT_3, styles: [style_WilayahRT_3_0,style_WilayahRT_3_1,] });
+    bounds_group.addLayer(layer_WilayahRT_3);
+    map.addLayer(layer_WilayahRT_3);
+
+    // Layer 4: Bangunan
+    function pop_Bangunan_4(feature, layer) {
+        layer.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof layer.closePopup == 'function') { layer.closePopup(); } else { layer.eachLayer(function(feature){ feature.closePopup() }); } }, mouseover: highlightFeature, });
+        var popupContent = '<table><tr><td colspan="2">' + (feature.properties['Nama'] !== null ? autolinker.link(String(feature.properties['Nama'])) : '') + '</td></tr></table>';
+        layer.on('popupopen', function(e) { addClassToPopupIfMedia(popupContent, e.popup); });
+        layer.bindPopup(popupContent, { maxHeight: 400 });
+    }
+    function style_Bangunan_4_0() { return { pane: 'pane_Bangunan_4', opacity: 1, color: 'rgba(247,247,247,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(135,135,135,1.0)', interactive: true, } }
+    map.createPane('pane_Bangunan_4');
+    map.getPane('pane_Bangunan_4').style.zIndex = 404;
+    var layer_Bangunan_4 = new L.geoJson(json_Bangunan_4, { attribution: '', interactive: true, dataVar: 'json_Bangunan_4', layerName: 'layer_Bangunan_4', pane: 'pane_Bangunan_4', onEachFeature: pop_Bangunan_4, style: style_Bangunan_4_0, });
+    bounds_group.addLayer(layer_Bangunan_4);
+    map.addLayer(layer_Bangunan_4);
+
+    // Layer 5: Lahan Kosong
+    function pop_LahanKosong_5(feature, layer) {
+        layer.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof layer.closePopup == 'function') { layer.closePopup(); } else { layer.eachLayer(function(feature){ feature.closePopup() }); } }, mouseover: highlightFeature, });
+        var popupContent = '<table><tr><td colspan="2">' + (feature.properties['id'] !== null ? autolinker.link(String(feature.properties['id'])) : '') + '</td></tr></table>';
+        layer.on('popupopen', function(e) { addClassToPopupIfMedia(popupContent, e.popup); });
+        layer.bindPopup(popupContent, { maxHeight: 400 });
+    }
+    function style_LahanKosong_5_0() { return { pane: 'pane_LahanKosong_5', opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(131,91,0,1.0)', interactive: true, } }
+    map.createPane('pane_LahanKosong_5');
+    map.getPane('pane_LahanKosong_5').style.zIndex = 405;
+    var layer_LahanKosong_5 = new L.geoJson(json_LahanKosong_5, { attribution: '', interactive: true, dataVar: 'json_LahanKosong_5', layerName: 'layer_LahanKosong_5', pane: 'pane_LahanKosong_5', onEachFeature: pop_LahanKosong_5, style: style_LahanKosong_5_0, });
+    bounds_group.addLayer(layer_LahanKosong_5);
+    map.addLayer(layer_LahanKosong_5);
+
+    // Layer 6: Sawah
+    function pop_Sawah_6(feature, layer) {
+        layer.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof layer.closePopup == 'function') { layer.closePopup(); } else { layer.eachLayer(function(feature){ feature.closePopup() }); } }, mouseover: highlightFeature, });
+        var popupContent = '<table><tr><td colspan="2">Sawah</td></tr></table>';
+        layer.on('popupopen', function(e) { addClassToPopupIfMedia(popupContent, e.popup); });
+        layer.bindPopup(popupContent, { maxHeight: 400 });
+    }
+    var pattern_Sawah_6_0 = new L.StripePattern({ weight: 0.3, spaceWeight: 2.0, color: '#31e109', opacity: 1.0, spaceOpacity: 0, angle: 315 });
+    pattern_Sawah_6_0.addTo(map);
+    function style_Sawah_6_0() { return { pane: 'pane_Sawah_6', stroke: false, fillOpacity: 1, fillPattern: pattern_Sawah_6_0, interactive: true, } }
+    function style_Sawah_6_1() { return { pane: 'pane_Sawah_6', opacity: 1, color: 'rgba(49,225,9,1.0)', dashArray: '', lineCap: 'square', lineJoin: 'bevel', weight: 2.0, fillOpacity: 0, interactive: true, } }
+    map.createPane('pane_Sawah_6');
+    map.getPane('pane_Sawah_6').style.zIndex = 406;
+    var layer_Sawah_6 = new L.geoJson.multiStyle(json_Sawah_6, { attribution: '', interactive: true, dataVar: 'json_Sawah_6', layerName: 'layer_Sawah_6', pane: 'pane_Sawah_6', onEachFeature: pop_Sawah_6, styles: [style_Sawah_6_0,style_Sawah_6_1,] });
+    bounds_group.addLayer(layer_Sawah_6);
+    map.addLayer(layer_Sawah_6);
+
+    // Layer 7-14: Jalan dan Line Features
+    function pop_Lapangan_7(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_Lapangan_7_0() { return { pane: 'pane_Lapangan_7', opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(0,208,4,1.0)', interactive: true, } }
+    map.createPane('pane_Lapangan_7'); map.getPane('pane_Lapangan_7').style.zIndex = 407;
+    var layer_Lapangan_7 = new L.geoJson(json_Lapangan_7, { attribution: '', interactive: true, pane: 'pane_Lapangan_7', onEachFeature: pop_Lapangan_7, style: style_Lapangan_7_0, });
+    bounds_group.addLayer(layer_Lapangan_7); map.addLayer(layer_Lapangan_7);
+
+    function pop_Pohon_8(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><td>Pohon</td></tr></table>', { maxHeight: 400 }); }
+    function style_Pohon_8_0() { return { pane: 'pane_Pohon_8', opacity: 1, color: 'rgba(56,128,54,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(0,185,54,1.0)', interactive: true, } }
+    map.createPane('pane_Pohon_8'); map.getPane('pane_Pohon_8').style.zIndex = 408;
+    var layer_Pohon_8 = new L.geoJson(json_Pohon_8, { attribution: '', interactive: true, pane: 'pane_Pohon_8', onEachFeature: pop_Pohon_8, style: style_Pohon_8_0, });
+    bounds_group.addLayer(layer_Pohon_8); map.addLayer(layer_Pohon_8);
+
+    function pop_Kolam_9(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><td>Kolam</td></tr></table>', { maxHeight: 400 }); }
+    function style_Kolam_9_0() { return { pane: 'pane_Kolam_9', opacity: 1, color: 'rgba(128,14,16,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1.0, fill: true, fillOpacity: 1, fillColor: 'rgba(56,189,203,1.0)', interactive: true, } }
+    map.createPane('pane_Kolam_9'); map.getPane('pane_Kolam_9').style.zIndex = 409;
+    var layer_Kolam_9 = new L.geoJson(json_Kolam_9, { attribution: '', interactive: true, pane: 'pane_Kolam_9', onEachFeature: pop_Kolam_9, style: style_Kolam_9_0, });
+    bounds_group.addLayer(layer_Kolam_9); map.addLayer(layer_Kolam_9);
+
+    function pop_Sungaisungai_10(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['name'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_Sungaisungai_10_0() { return { pane: 'pane_Sungaisungai_10', opacity: 1, color: 'rgba(126,194,255,1.0)', dashArray: '', lineCap: 'square', lineJoin: 'bevel', weight: 3.0, fillOpacity: 0, interactive: true, } }
+    map.createPane('pane_Sungaisungai_10'); map.getPane('pane_Sungaisungai_10').style.zIndex = 410;
+    var layer_Sungaisungai_10 = new L.geoJson(json_Sungaisungai_10, { attribution: '', interactive: true, pane: 'pane_Sungaisungai_10', onEachFeature: pop_Sungaisungai_10, style: style_Sungaisungai_10_0, });
+    bounds_group.addLayer(layer_Sungaisungai_10); map.addLayer(layer_Sungaisungai_10);
+
+    function pop_JalanProvinsiKabupaten_11(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama Jalan</th><td>' + (f.properties['Nama Jalan'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_JalanProvinsiKabupaten_11_0() { return { pane: 'pane_JalanProvinsiKabupaten_11', opacity: 1, color: 'rgba(255,156,89,1.0)', dashArray: '', lineCap: 'square', lineJoin: 'bevel', weight: 6.0, fillOpacity: 0, interactive: true, } }
+    map.createPane('pane_JalanProvinsiKabupaten_11'); map.getPane('pane_JalanProvinsiKabupaten_11').style.zIndex = 411;
+    var layer_JalanProvinsiKabupaten_11 = new L.geoJson(json_JalanProvinsiKabupaten_11, { attribution: '', interactive: true, pane: 'pane_JalanProvinsiKabupaten_11', onEachFeature: pop_JalanProvinsiKabupaten_11, style: style_JalanProvinsiKabupaten_11_0, });
+    bounds_group.addLayer(layer_JalanProvinsiKabupaten_11); map.addLayer(layer_JalanProvinsiKabupaten_11);
+
+    function pop_JalanDesa_12(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama Jalan</th><td>' + (f.properties['Nama Jalan'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_JalanDesa_12_0() { return { pane: 'pane_JalanDesa_12', opacity: 1, color: 'rgba(255,140,16,1.0)', dashArray: '', lineCap: 'square', lineJoin: 'bevel', weight: 3.0, fillOpacity: 0, interactive: true, } }
+    map.createPane('pane_JalanDesa_12'); map.getPane('pane_JalanDesa_12').style.zIndex = 412;
+    var layer_JalanDesa_12 = new L.geoJson(json_JalanDesa_12, { attribution: '', interactive: true, pane: 'pane_JalanDesa_12', onEachFeature: pop_JalanDesa_12, style: style_JalanDesa_12_0, });
+    bounds_group.addLayer(layer_JalanDesa_12); map.addLayer(layer_JalanDesa_12);
+
+    function pop_JalanRWRT_13(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_JalanRWRT_13_0() { return { pane: 'pane_JalanRWRT_13', opacity: 1, color: 'rgba(255,201,35,1.0)', dashArray: '', lineCap: 'square', lineJoin: 'bevel', weight: 3.0, fillOpacity: 0, interactive: true, } }
+    map.createPane('pane_JalanRWRT_13'); map.getPane('pane_JalanRWRT_13').style.zIndex = 413;
+    var layer_JalanRWRT_13 = new L.geoJson(json_JalanRWRT_13, { attribution: '', interactive: true, pane: 'pane_JalanRWRT_13', onEachFeature: pop_JalanRWRT_13, style: style_JalanRWRT_13_0, });
+    bounds_group.addLayer(layer_JalanRWRT_13); map.addLayer(layer_JalanRWRT_13);
+
+    function pop_Jalan_14(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_Jalan_14_0() { return { pane: 'pane_Jalan_14', opacity: 1, color: 'rgba(255,124,2,1.0)', dashArray: '', lineCap: 'square', lineJoin: 'bevel', weight: 2.0, fillOpacity: 0, interactive: true, } }
+    map.createPane('pane_Jalan_14'); map.getPane('pane_Jalan_14').style.zIndex = 414;
+    var layer_Jalan_14 = new L.geoJson(json_Jalan_14, { attribution: '', interactive: true, pane: 'pane_Jalan_14', onEachFeature: pop_Jalan_14, style: style_Jalan_14_0, });
+    bounds_group.addLayer(layer_Jalan_14); map.addLayer(layer_Jalan_14);
+
+    // Layer 15-28: Point Features
+    function pop_RumahSaya_15(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Desa</th><td>' + (f.properties['Nama Desa'] || '') + '</td></tr><tr><th>RW</th><td>' + (f.properties['RW'] || '') + '</td></tr><tr><th>RT</th><td>' + (f.properties['RT'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_RumahSaya_15_0() { return { pane: 'pane_RumahSaya_15', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(114,155,111,1.0)', interactive: true, } }
+    map.createPane('pane_RumahSaya_15'); map.getPane('pane_RumahSaya_15').style.zIndex = 415;
+    var layer_RumahSaya_15 = new L.geoJson(json_RumahSaya_15, { attribution: '', interactive: true, pane: 'pane_RumahSaya_15', onEachFeature: pop_RumahSaya_15, pointToLayer: function (feature, latlng) { return L.shapeMarker(latlng, style_RumahSaya_15_0(feature)); }, });
+    bounds_group.addLayer(layer_RumahSaya_15); map.addLayer(layer_RumahSaya_15);
+
+    function pop_RumahKetuaRT_16(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr><tr><th>RW</th><td>' + (f.properties['RW'] || '') + '</td></tr><tr><th>RT</th><td>' + (f.properties['RT'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_RumahKetuaRT_16_0() { return { pane: 'pane_RumahKetuaRT_16', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(133,182,111,1.0)', interactive: true, } }
+    map.createPane('pane_RumahKetuaRT_16'); map.getPane('pane_RumahKetuaRT_16').style.zIndex = 416;
+    var layer_RumahKetuaRT_16 = new L.geoJson(json_RumahKetuaRT_16, { attribution: '', interactive: true, pane: 'pane_RumahKetuaRT_16', onEachFeature: pop_RumahKetuaRT_16, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style_RumahKetuaRT_16_0(feature)); }, });
+    bounds_group.addLayer(layer_RumahKetuaRT_16); map.addLayer(layer_RumahKetuaRT_16);
+
+    function pop_RumahKetuaRW_17(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr><tr><th>RW</th><td>' + (f.properties['RW'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_RumahKetuaRW_17_0() { return { pane: 'pane_RumahKetuaRW_17', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(141,90,153,1.0)', interactive: true, } }
+    map.createPane('pane_RumahKetuaRW_17'); map.getPane('pane_RumahKetuaRW_17').style.zIndex = 417;
+    var layer_RumahKetuaRW_17 = new L.geoJson(json_RumahKetuaRW_17, { attribution: '', interactive: true, pane: 'pane_RumahKetuaRW_17', onEachFeature: pop_RumahKetuaRW_17, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style_RumahKetuaRW_17_0(feature)); }, });
+    bounds_group.addLayer(layer_RumahKetuaRW_17); map.addLayer(layer_RumahKetuaRW_17);
+
+    function pop_KantorPemerintahan_18(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_KantorPemerintahan_18_0() { return { pane: 'pane_KantorPemerintahan_18', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(125,139,143,1.0)', interactive: true, } }
+    map.createPane('pane_KantorPemerintahan_18'); map.getPane('pane_KantorPemerintahan_18').style.zIndex = 418;
+    var layer_KantorPemerintahan_18 = new L.geoJson(json_KantorPemerintahan_18, { attribution: '', interactive: true, pane: 'pane_KantorPemerintahan_18', onEachFeature: pop_KantorPemerintahan_18, pointToLayer: function (feature, latlng) { return L.shapeMarker(latlng, style_KantorPemerintahan_18_0(feature)); }, });
+    bounds_group.addLayer(layer_KantorPemerintahan_18); map.addLayer(layer_KantorPemerintahan_18);
+
+    function pop_Sekolah_19(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_Sekolah_19_0() { return { pane: 'pane_Sekolah_19', shape: 'triangle', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(213,180,60,1.0)', interactive: true, } }
+    map.createPane('pane_Sekolah_19'); map.getPane('pane_Sekolah_19').style.zIndex = 419;
+    var layer_Sekolah_19 = new L.geoJson(json_Sekolah_19, { attribution: '', interactive: true, pane: 'pane_Sekolah_19', onEachFeature: pop_Sekolah_19, pointToLayer: function (feature, latlng) { return L.shapeMarker(latlng, style_Sekolah_19_0(feature)); }, });
+    bounds_group.addLayer(layer_Sekolah_19); map.addLayer(layer_Sekolah_19);
+
+    function pop_FasilitasKesehatan_20(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_FasilitasKesehatan_20_0() { return { pane: 'pane_FasilitasKesehatan_20', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(141,90,153,1.0)', interactive: true, } }
+    map.createPane('pane_FasilitasKesehatan_20'); map.getPane('pane_FasilitasKesehatan_20').style.zIndex = 420;
+    var layer_FasilitasKesehatan_20 = new L.geoJson(json_FasilitasKesehatan_20, { attribution: '', interactive: true, pane: 'pane_FasilitasKesehatan_20', onEachFeature: pop_FasilitasKesehatan_20, pointToLayer: function (feature, latlng) { return L.shapeMarker(latlng, style_FasilitasKesehatan_20_0(feature)); }, });
+    bounds_group.addLayer(layer_FasilitasKesehatan_20); map.addLayer(layer_FasilitasKesehatan_20);
+
+    function pop_Lapangan_21(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_Lapangan_21_0() { return { pane: 'pane_Lapangan_21', shape: 'square', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(183,72,75,1.0)', interactive: true, } }
+    map.createPane('pane_Lapangan_21'); map.getPane('pane_Lapangan_21').style.zIndex = 421;
+    var layer_Lapangan_21 = new L.geoJson(json_Lapangan_21, { attribution: '', interactive: true, pane: 'pane_Lapangan_21', onEachFeature: pop_Lapangan_21, pointToLayer: function (feature, latlng) { return L.shapeMarker(latlng, style_Lapangan_21_0(feature)); }, });
+    bounds_group.addLayer(layer_Lapangan_21); map.addLayer(layer_Lapangan_21);
+
+    function pop_Makam_22(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_Makam_22_0() { return { pane: 'pane_Makam_22', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(190,207,80,1.0)', interactive: true, } }
+    map.createPane('pane_Makam_22'); map.getPane('pane_Makam_22').style.zIndex = 422;
+    var layer_Makam_22 = new L.geoJson(json_Makam_22, { attribution: '', interactive: true, pane: 'pane_Makam_22', onEachFeature: pop_Makam_22, pointToLayer: function (feature, latlng) { return L.shapeMarker(latlng, style_Makam_22_0(feature)); }, });
+    bounds_group.addLayer(layer_Makam_22); map.addLayer(layer_Makam_22);
+
+    function pop_TempatIbadah_23(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_TempatIbadah_23_0() { return { pane: 'pane_TempatIbadah_23', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(196,60,57,1.0)', interactive: true, } }
+    map.createPane('pane_TempatIbadah_23'); map.getPane('pane_TempatIbadah_23').style.zIndex = 423;
+    var layer_TempatIbadah_23 = new L.geoJson(json_TempatIbadah_23, { attribution: '', interactive: true, pane: 'pane_TempatIbadah_23', onEachFeature: pop_TempatIbadah_23, pointToLayer: function (feature, latlng) { return L.shapeMarker(latlng, style_TempatIbadah_23_0(feature)); }, });
+    bounds_group.addLayer(layer_TempatIbadah_23); map.addLayer(layer_TempatIbadah_23);
+
+    function pop_UMKM_24(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_UMKM_24_0() { return { pane: 'pane_UMKM_24', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,0.5)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(225,89,137,1.0)', interactive: true, } }
+    map.createPane('pane_UMKM_24'); map.getPane('pane_UMKM_24').style.zIndex = 424;
+    var layer_UMKM_24 = new L.geoJson(json_UMKM_24, { attribution: '', interactive: true, pane: 'pane_UMKM_24', onEachFeature: pop_UMKM_24, pointToLayer: function (feature, latlng) { return L.shapeMarker(latlng, style_UMKM_24_0(feature)); }, });
+    bounds_group.addLayer(layer_UMKM_24); map.addLayer(layer_UMKM_24);
+
+    function pop_Jembatan_25(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_Jembatan_25_0() { return { pane: 'pane_Jembatan_25', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(114,155,111,1.0)', interactive: true, } }
+    map.createPane('pane_Jembatan_25'); map.getPane('pane_Jembatan_25').style.zIndex = 425;
+    var layer_Jembatan_25 = new L.geoJson(json_Jembatan_25, { attribution: '', interactive: true, pane: 'pane_Jembatan_25', onEachFeature: pop_Jembatan_25, pointToLayer: function (feature, latlng) { return L.shapeMarker(latlng, style_Jembatan_25_0(feature)); }, });
+    bounds_group.addLayer(layer_Jembatan_25); map.addLayer(layer_Jembatan_25);
+
+    function pop_TempatPembuanganSampah_26(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_TempatPembuanganSampah_26_0() { return { pane: 'pane_TempatPembuanganSampah_26', rotationAngle: 0.0, rotationOrigin: 'center center', icon: L.icon({ iconUrl: 'markers/TempatPembuanganSampah_26.svg', iconSize: [11.4, 11.4] }), interactive: true, } }
+    map.createPane('pane_TempatPembuanganSampah_26'); map.getPane('pane_TempatPembuanganSampah_26').style.zIndex = 426;
+    var layer_TempatPembuanganSampah_26 = new L.geoJson(json_TempatPembuanganSampah_26, { attribution: '', interactive: true, pane: 'pane_TempatPembuanganSampah_26', onEachFeature: pop_TempatPembuanganSampah_26, pointToLayer: function (feature, latlng) { return L.marker(latlng, style_TempatPembuanganSampah_26_0(feature)); }, });
+    bounds_group.addLayer(layer_TempatPembuanganSampah_26); map.addLayer(layer_TempatPembuanganSampah_26);
+
+    function pop_SPBU_27(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_SPBU_27_0() { return { pane: 'pane_SPBU_27', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(164,113,88,1.0)', interactive: true, } }
+    map.createPane('pane_SPBU_27'); map.getPane('pane_SPBU_27').style.zIndex = 427;
+    var layer_SPBU_27 = new L.geoJson(json_SPBU_27, { attribution: '', interactive: true, pane: 'pane_SPBU_27', onEachFeature: pop_SPBU_27, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style_SPBU_27_0(feature)); }, });
+    bounds_group.addLayer(layer_SPBU_27); map.addLayer(layer_SPBU_27);
+
+    function pop_Point_28(f, l) { l.on({ mouseout: function(e) { for (var i in e.target._eventParents) { if (typeof e.target._eventParents[i].resetStyle === 'function') { e.target._eventParents[i].resetStyle(e.target); } } if (typeof l.closePopup == 'function') { l.closePopup(); } }, mouseover: highlightFeature, }); l.bindPopup('<table><tr><th>Nama</th><td>' + (f.properties['Nama'] || '') + '</td></tr><tr><th>Alamat</th><td>' + (f.properties['Alamat'] || '') + '</td></tr></table>', { maxHeight: 400 }); }
+    function style_Point_28_0() { return { pane: 'pane_Point_28', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(213,180,60,1.0)', interactive: true, } }
+    map.createPane('pane_Point_28'); map.getPane('pane_Point_28').style.zIndex = 428;
+    var layer_Point_28 = new L.geoJson(json_Point_28, { attribution: '', interactive: true, pane: 'pane_Point_28', onEachFeature: pop_Point_28, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style_Point_28_0(feature)); }, });
+    bounds_group.addLayer(layer_Point_28); map.addLayer(layer_Point_28);
+
+    // Search Control with Photon
+    const url = {"Nominatim OSM": "https://nominatim.openstreetmap.org/search?format=geojson&addressdetails=1&"};
+    var photonControl = L.control.photon({ url: url["Nominatim OSM"], feedbackLabel: '', position: 'topleft', includePosition: true, initial: true, }).addTo(map);
+    photonControl._container.childNodes[0].style.borderRadius="10px";
+    var x = null; var marker = null; var z = null;
+    photonControl.on('selected', function(e) {
+        if (x != null) { map.removeLayer(obj3.marker); map.removeLayer(x); }
+        obj2.gcd = e.choice;
+        x = L.geoJSON(obj2.gcd).addTo(map);
+        var label = typeof obj2.gcd.properties.label === 'undefined' ? obj2.gcd.properties.display_name : obj2.gcd.properties.label;
+        obj3.marker = L.marker(x.getLayers()[0].getLatLng()).bindPopup(label).addTo(map);
+        map.setView(x.getLayers()[0].getLatLng(), 17);
+        z = typeof e.choice.properties.label === 'undefined'? e.choice.properties.display_name : e.choice.properties.label;
+        e.target.input.value = z;
+    });
+    var search = document.getElementsByClassName("leaflet-photon leaflet-control")[0];
+    search.classList.add("leaflet-control-search");
+    search.style.display = "flex";
+    search.style.backgroundColor="rgba(255,255,255,0.5)";
+    var button = document.createElement("div");
+    button.id = "gcd-button-control";
+    button.className = "gcd-gl-btn fa fa-search search-button";
+    search.insertBefore(button, search.firstChild);
+    last = search.lastChild;
+    last.style.display = "none";
+    button.addEventListener("click", function (e) {
+        if (last.style.display === "none") { last.style.display = "block"; } 
+        else { last.style.display = "none"; }
+    });
+    
+ // Layer Control Tree
+    var overlaysTree = [
+        {label: '<b>Point</b>', selectAllCheckbox: true, children: [
+            {label: '<img src="legend/Point_28.png" /> Point', layer: layer_Point_28},
+            {label: '<img src="legend/SPBU_27.png" /> SPBU', layer: layer_SPBU_27},
+            {label: '<img src="legend/TempatPembuanganSampah_26.png" /> Tempat Pembuangan Sampah', layer: layer_TempatPembuanganSampah_26},
+            {label: '<img src="legend/Jembatan_25.png" /> Jembatan', layer: layer_Jembatan_25},
+            {label: '<img src="legend/UMKM_24.png" /> UMKM', layer: layer_UMKM_24},
+            {label: '<img src="legend/TempatIbadah_23.png" /> Tempat Ibadah', layer: layer_TempatIbadah_23},
+            {label: '<img src="legend/Makam_22.png" /> Makam', layer: layer_Makam_22},
+            {label: '<img src="legend/Lapangan_21.png" /> Lapangan', layer: layer_Lapangan_21},
+            {label: '<img src="legend/FasilitasKesehatan_20.png" /> Fasilitas Kesehatan', layer: layer_FasilitasKesehatan_20},
+            {label: '<img src="legend/Sekolah_19.png" /> Sekolah', layer: layer_Sekolah_19},
+            {label: '<img src="legend/KantorPemerintahan_18.png" /> Kantor Pemerintahan', layer: layer_KantorPemerintahan_18},
+            {label: '<img src="legend/RumahKetuaRW_17.png" /> Rumah Ketua RW', layer: layer_RumahKetuaRW_17},
+            {label: '<img src="legend/RumahKetuaRT_16.png" /> Rumah Ketua RT', layer: layer_RumahKetuaRT_16},
+            {label: '<img src="legend/RumahSaya_15.png" /> Rumah Saya', layer: layer_RumahSaya_15},]},
+        {label: '<b>Line</b>', selectAllCheckbox: true, children: [
+            {label: '<img src="legend/Jalan_14.png" /> Jalan', layer: layer_Jalan_14},
+            {label: '<img src="legend/JalanRWRT_13.png" /> Jalan RW - RT', layer: layer_JalanRWRT_13},
+            {label: '<img src="legend/JalanDesa_12.png" /> Jalan Desa', layer: layer_JalanDesa_12},
+            {label: '<img src="legend/JalanProvinsiKabupaten_11.png" /> Jalan Provinsi - Kabupaten', layer: layer_JalanProvinsiKabupaten_11},
+            {label: '<img src="legend/Sungaisungai_10.png" /> Sungai', layer: layer_Sungaisungai_10},]},
+        {label: '<b>Polygon</b>', selectAllCheckbox: true, children: [
+            {label: '<img src="legend/Kolam_9.png" /> Kolam', layer: layer_Kolam_9},
+            {label: '<img src="legend/Pohon_8.png" /> Pohon', layer: layer_Pohon_8},
+            {label: '<img src="legend/Lapangan_7.png" /> Lapangan', layer: layer_Lapangan_7},
+            {label: '<img src="legend/Sawah_6.png" /> Sawah', layer: layer_Sawah_6},
+            {label: '<img src="legend/LahanKosong_5.png" /> Lahan Kosong', layer: layer_LahanKosong_5},
+            {label: '<img src="legend/Bangunan_4.png" /> Bangunan', layer: layer_Bangunan_4},
+            {label: '<img src="legend/WilayahRT_3.png" /> Wilayah RT', layer: layer_WilayahRT_3},
+            {label: '<img src="legend/WilayahRW_2.png" /> Wilayah RW', layer: layer_WilayahRW_2},
+            {label: '<img src="legend/BatasWilayahPasirKidulbatas_wilayah_1.png" /> Batas Wilayah Pasir Kidul', layer: layer_BatasWilayahPasirKidulbatas_wilayah_1},]},
+        {label: "Google Maps", layer: layer_GoogleMaps_0},]
+    var lay = L.control.layers.tree(null, overlaysTree,{ collapsed: true, });
+    lay.addTo(map);
+    setBounds();
+    
+    // Search by layer
+    map.addControl(new L.Control.Search({ layer: layer_Point_28, initial: false, hideMarkerOnCollapse: true, propertyName: 'Nama'}));
+    if (typeof url === 'undefined') { document.getElementsByClassName('search-button')[0].className += ' fa fa-binoculars'; } 
+    else { document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars'; }
+    
+    // Reset labels
+    resetLabels([layer_WilayahRW_2,layer_WilayahRT_3,layer_RumahSaya_15,layer_RumahKetuaRT_16,layer_RumahKetuaRW_17,layer_KantorPemerintahan_18,layer_Sekolah_19,layer_FasilitasKesehatan_20,layer_Lapangan_21,layer_Makam_22,layer_TempatIbadah_23,layer_UMKM_24,layer_Jembatan_25,layer_TempatPembuanganSampah_26,layer_SPBU_27]);
+    map.on("zoomend", function(){ resetLabels([layer_WilayahRW_2,layer_WilayahRT_3,layer_RumahSaya_15,layer_RumahKetuaRT_16,layer_RumahKetuaRW_17,layer_KantorPemerintahan_18,layer_Sekolah_19,layer_FasilitasKesehatan_20,layer_Lapangan_21,layer_Makam_22,layer_TempatIbadah_23,layer_UMKM_24,layer_Jembatan_25,layer_TempatPembuanganSampah_26,layer_SPBU_27]); });
+    map.on("layeradd", function(){ resetLabels([layer_WilayahRW_2,layer_WilayahRT_3,layer_RumahSaya_15,layer_RumahKetuaRT_16,layer_RumahKetuaRW_17,layer_KantorPemerintahan_18,layer_Sekolah_19,layer_FasilitasKesehatan_20,layer_Lapangan_21,layer_Makam_22,layer_TempatIbadah_23,layer_UMKM_24,layer_Jembatan_25,layer_TempatPembuanganSampah_26,layer_SPBU_27]); });
+    map.on("layerremove", function(){ resetLabels([layer_WilayahRW_2,layer_WilayahRT_3,layer_RumahSaya_15,layer_RumahKetuaRT_16,layer_RumahKetuaRW_17,layer_KantorPemerintahan_18,layer_Sekolah_19,layer_FasilitasKesehatan_20,layer_Lapangan_21,layer_Makam_22,layer_TempatIbadah_23,layer_UMKM_24,layer_Jembatan_25,layer_TempatPembuanganSampah_26,layer_SPBU_27]); });
+  </script>
+
+  <!-- Navigation Script with Animations -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', function() {
+          const isHidden = mobileMenu.classList.contains('hidden');
+          if (isHidden) {
+            mobileMenu.classList.remove('hidden');
+            mobileMenu.offsetHeight;
+            mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
+            mobileMenu.style.opacity = '1';
+          } else {
+            mobileMenu.style.maxHeight = '0';
+            mobileMenu.style.opacity = '0';
+            setTimeout(() => {
+              mobileMenu.classList.add('hidden');
+            }, 300);
+          }
+        });
+      }
+
+      // Scroll effect for header
+      const header = document.querySelector('#main-header');
+      if (header) {
+        window.addEventListener('scroll', function() {
+          if (window.scrollY > 10) {
+            header.classList.add('scrolled');
+          } else {
+            header.classList.remove('scrolled');
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

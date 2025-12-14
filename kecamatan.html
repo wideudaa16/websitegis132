@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Kecamatan - Peta Interaktif Wilayah</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- OpenLayers CSS & Resources -->
+  <link rel="stylesheet" href="./resources/ol.css">
+  <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+  <link rel="stylesheet" type="text/css" href="resources/horsey.min.css">
+  <link rel="stylesheet" type="text/css" href="resources/ol-search-layer.min.css">
+  <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
+  <link rel="stylesheet" href="./resources/qgis2web.css">
+  <link rel="stylesheet" href="kecamatan.css">
+  
+  <style>
+    /* Map Container */
+    #map {
+      width: 100%;
+      height: 500px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+    }
+    
+/* Header Animations - Consistent with other pages */
+    @keyframes blob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(20px, -20px) scale(1.1); }
+      50% { transform: translate(-20px, 20px) scale(0.9); }
+      75% { transform: translate(20px, 20px) scale(1.05); }
+    }
+    
+    .animate-blob {
+      animation: blob 8s infinite;
+    }
+    
+    .animation-delay-2000 {
+      animation-delay: 2s;
+    }
+    
+    .animation-delay-4000 {
+      animation-delay: 4s;
+    }
+    
+    @keyframes bounce-slow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .animate-bounce-slow {
+      animation: bounce-slow 3s ease-in-out infinite;
+    }
+    
+    @keyframes wave {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    
+    .wave-animation {
+      animation: wave 15s linear infinite;
+    }
+    
+    @keyframes slideInFromLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-50px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes slideInFromRight {
+      0% {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes fadeInDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .header-logo {
+      animation: slideInFromLeft 0.8s ease-out;
+    }
+    
+    .header-title {
+      animation: fadeInDown 0.8s ease-out 0.2s backwards;
+    }
+    
+    .nav-menu a {
+      animation: fadeInDown 0.6s ease-out backwards;
+    }
+    
+    .nav-menu a:nth-child(1) { animation-delay: 0.3s; }
+    .nav-menu a:nth-child(2) { animation-delay: 0.4s; }
+    .nav-menu a:nth-child(3) { animation-delay: 0.5s; }
+    .nav-menu a:nth-child(4) { animation-delay: 0.6s; }
+    
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 3px;
+      background: white;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 2px;
+    }
+    
+    .nav-link:hover::before,
+    .nav-link.active::before {
+      width: 100%;
+    }
+    
+    .nav-link {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    
+    .nav-link:hover {
+      transform: translateY(-2px);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    
+    .nav-link.active {
+      font-weight: 700;
+    }
+    
+    .hover-scale {
+      transition: transform 0.3s ease;
+    }
+    
+    .hover-scale:hover {
+      transform: scale(1.1) rotate(90deg);
+    }
+    
+    #main-header {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    #main-header.scrolled {
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+    }
+    
+    .mobile-nav-menu a {
+      animation: slideInFromRight 0.4s ease-out backwards;
+    }
+    
+    .mobile-nav-menu a:nth-child(1) { animation-delay: 0.1s; }
+    .mobile-nav-menu a:nth-child(2) { animation-delay: 0.2s; }
+    .mobile-nav-menu a:nth-child(3) { animation-delay: 0.3s; }
+    .mobile-nav-menu a:nth-child(4) { animation-delay: 0.4s; }
+
+    /* Content Animations */
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .page-content h2 {
+      animation: scaleIn 0.8s ease-out;
+    }
+
+    .page-content > div > p {
+      animation: fadeInUp 0.8s ease-out 0.2s backwards;
+    }
+
+    .map-wrapper {
+      animation: fadeInUp 0.8s ease-out 0.4s backwards;
+      transition: all 0.3s ease;
+      padding: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .map-wrapper:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+    }
+
+    .info-card {
+      animation: fadeInUp 0.8s ease-out 0.6s backwards;
+      transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+    }
+
+    .info-stat {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .info-stat:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    }
+
+    .info-stat:hover p {
+      color: white !important;
+    }
+
+    .info-stat:hover i {
+      color: white !important;
+    }
+    
+    /* OpenLayers Control Customization */
+    .ol-control > * {
+      background-color: rgba(255, 255, 255, 0.95) !important;
+      color: #444444 !important;
+      border-radius: 8px !important;
+      transition: all 0.3s ease;
+    }
+    
+    .ol-control > *:focus, 
+    .ol-control > *:hover {
+      background-color: rgba(102, 126, 234, 0.1) !important;
+    }
+    
+    .ol-control {
+      background-color: rgba(255, 255, 255, 0.4) !important;
+      padding: 2px !important;
+      border-radius: 8px !important;
+    }
+    
+    /* Zoom Control */
+    .ol-zoom {
+      top: 10px;
+      left: 10px;
+    }
+    
+    .ol-zoom button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+      color: white !important;
+      border: none !important;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px !important;
+      margin: 2px;
+    }
+    
+    .ol-zoom button:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%) !important;
+      transform: scale(1.05);
+    }
+    
+    /* Attribution */
+    .ol-attribution {
+      background: rgba(255, 255, 255, 0.9) !important;
+      border-radius: 8px !important;
+      padding: 4px 8px !important;
+      font-size: 11px;
+    }
+    
+    .ol-attribution a {
+      color: #667eea !important;
+      text-decoration: none;
+    }
+    
+    .ol-attribution a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Popup Styles */
+    .ol-popup {
+      position: absolute;
+      background-color: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px solid #667eea;
+      bottom: 12px;
+      left: -50px;
+      min-width: 280px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .ol-popup:after, 
+    .ol-popup:before {
+      top: 100%;
+      border: solid transparent;
+      content: " ";
+      height: 0;
+      width: 0;
+      position: absolute;
+      pointer-events: none;
+    }
+    
+    .ol-popup:after {
+      border-top-color: rgba(255, 255, 255, 0.98);
+      border-width: 10px;
+      left: 48px;
+      margin-left: -10px;
+    }
+    
+    .ol-popup:before {
+      border-top-color: #667eea;
+      border-width: 12px;
+      left: 48px;
+      margin-left: -12px;
+    }
+    
+    .ol-popup-closer {
+      text-decoration: none;
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      color: #667eea;
+      font-size: 18px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+    
+    .ol-popup-closer:hover {
+      color: #764ba2;
+      transform: scale(1.1);
+    }
+    
+    .ol-popup-closer:after {
+      content: "✖";
+    }
+    
+    /* Popup Content Table */
+    .ol-popup table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    
+    .ol-popup th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 600;
+      border-radius: 4px 4px 0 0;
+    }
+    
+    .ol-popup td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e0e7ff;
+    }
+    
+    .ol-popup tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .ol-popup tr:hover {
+      background: rgba(102, 126, 234, 0.05);
+    }
+    
+    /* Layer Switcher */
+    .ol-layerswitcher {
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.95) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+    }
+    
+    .ol-layerswitcher button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+      color: white !important;
+      border-radius: 8px !important;
+    }
+    
+    .ol-layerswitcher button:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%) !important;
+    }
+    
+    /* Search Control */
+    .search-layer-input-search {
+      background-color: rgba(255, 255, 255, 0.95) !important;
+      border: 2px solid #667eea !important;
+      border-radius: 8px !important;
+      padding: 8px 12px !important;
+    }
+    
+    .search-layer-input-search:focus {
+      outline: none;
+      border-color: #764ba2 !important;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    /* Fade In Animation */
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Navigation Active State */
+    .nav-link {
+      transition: all 0.3s ease;
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: white;
+      transition: width 0.3s ease;
+      border-radius: 2px;
+    }
+    
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+    
+    /* Info Cards Animation */
+    .grid > div {
+      animation: scaleIn 0.5s ease-out backwards;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .grid > div:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+    
+    .grid > div:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .grid > div:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+    
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    .grid > div:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    /* Header Animations */
+    header {
+      position: relative;
+      z-index: 100;
+      animation: slideDown 0.6s ease-out;
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-100%);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Logo Animation */
+    header svg {
+      animation: bounceIn 0.8s ease-out;
+    }
+    
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3) rotate(-180deg);
+      }
+      50% {
+        transform: scale(1.1) rotate(10deg);
+      }
+      70% {
+        transform: scale(0.9) rotate(-5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+    
+    /* Title Animation */
+    #site-title {
+      animation: fadeInRight 0.8s ease-out;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    @keyframes fadeInRight {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    /* Navigation Links Animation */
+    .nav-link {
+      animation: fadeInUp 0.6s ease-out backwards;
+    }
+    
+    nav.hidden.md\\:flex a:nth-child(1) { animation-delay: 0.2s; }
+    nav.hidden.md\\:flex a:nth-child(2) { animation-delay: 0.3s; }
+    nav.hidden.md\\:flex a:nth-child(3) { animation-delay: 0.4s; }
+    nav.hidden.md\\:flex a:nth-child(4) { animation-delay: 0.5s; }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Mobile Menu Button Animation */
+    #mobile-menu-btn {
+      transition: transform 0.3s ease;
+      animation: pulse 2s infinite;
+    }
+    
+    #mobile-menu-btn:hover {
+      transform: scale(1.1) rotate(90deg);
+    }
+    
+    #mobile-menu-btn:active {
+      transform: scale(0.95);
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.7;
+      }
+    }
+    
+    /* Mobile Menu Slide Animation */
+    #mobile-menu {
+      animation: slideDownMenu 0.3s ease-out;
+      transform-origin: top;
+    }
+    
+    #mobile-menu.hidden {
+      display: none;
+    }
+    
+    @keyframes slideDownMenu {
+      from {
+        opacity: 0;
+        transform: scaleY(0);
+      }
+      to {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+    }
+    
+    /* Mobile Menu Links Animation */
+    #mobile-menu a {
+      animation: fadeInLeft 0.4s ease-out backwards;
+    }
+    
+    #mobile-menu a:nth-child(1) { animation-delay: 0.1s; }
+    #mobile-menu a:nth-child(2) { animation-delay: 0.2s; }
+    #mobile-menu a:nth-child(3) { animation-delay: 0.3s; }
+    #mobile-menu a:nth-child(4) { animation-delay: 0.4s; }
+    
+    @keyframes fadeInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    /* Nav Link Hover Effect with Ripple */
+    .nav-link {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .nav-link:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .nav-link span {
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* Header Gradient Animation */
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 8s ease infinite, slideDown 0.6s ease-out;
+    }
+    
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      #map {
+        height: 400px;
+      }
+      
+      .ol-popup {
+        min-width: 240px;
+        max-width: 90vw;
+      }
+      
+      #site-title {
+        font-size: 1.25rem;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      #map {
+        height: 350px;
+      }
+    }
+  </style>
+</head>
+<body class="h-full">
+  <div id="app" class="h-full w-full flex flex-col" style="background: linear-gradient(to bottom right, #f0f4ff, #e0e7ff);">
+    <!-- Header -->
+    <header style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" class="shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+            </svg>
+            <h1 id="site-title" class="text-2xl font-bold text-white">Peta Interaktif Wilayah</h1>
+          </div>
+          <nav class="hidden md:flex space-x-6">
+            <a href="beranda.html" class="nav-link text-white font-medium py-2"><span>Beranda</span></a>
+            <a href="desa.html" class="nav-link text-white font-medium py-2"><span>Desa</span></a>
+            <a href="kecamatan.html" class="nav-link text-white font-medium py-2 active"><span>Kecamatan</span></a>
+            <a href="tentang.html" class="nav-link text-white font-medium py-2"><span>Tentang</span></a>
+          </nav>
+          <button id="mobile-menu-btn" class="md:hidden text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+        <nav id="mobile-menu" class="md:hidden mt-4 space-y-2 hidden">
+          <a href="beranda.html" class="block nav-link text-white font-medium py-2">Beranda</a>
+          <a href="desa.html" class="block nav-link text-white font-medium py-2">Desa</a>
+          <a href="kecamatan.html" class="block nav-link text-white font-medium py-2 active">Kecamatan</a>
+          <a href="tentang.html" class="block nav-link text-white font-medium py-2">Tentang</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="kecamatan-page" class="page-content fade-in">
+          <div class="text-center mb-8">
+            <h2 id="kecamatan-title" class="text-4xl font-bold mb-4" style="color: #667eea;">Peta Wilayah Kecamatan Purwokerto Barat</h2>
+            <p class="text-lg" style="color: #4a5568;">Peta interaktif wilayah kecamatan terintegrasi dengan QGIS</p>
+          </div>
+          
+          <!-- OpenLayers Map Container -->
+          <div class="map-wrapper">
+            <div id="map">
+              <div id="popup" class="ol-popup">
+                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+                <div id="popup-content"></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Information Cards -->
+          <div class="mt-8 bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-xl font-bold mb-4" style="color: #667eea;">Informasi Kecamatan</h3>
+            <div class="grid md:grid-cols-4 gap-4">
+              <div class="text-center p-4 rounded-lg" style="background: linear-gradient(135deg, #f0f4ff, #e0e7ff);">
+                <p class="text-sm font-medium mb-1" style="color: #4a5568;">Luas Wilayah</p>
+                <p class="text-2xl font-bold" style="color: #667eea;">124.8 km²</p>
+              </div>
+              <div class="text-center p-4 rounded-lg" style="background: linear-gradient(135deg, #f0f4ff, #e0e7ff);">
+                <p class="text-sm font-medium mb-1" style="color: #4a5568;">Jumlah Penduduk</p>
+                <p class="text-2xl font-bold" style="color: #667eea;">68,234</p>
+              </div>
+              <div class="text-center p-4 rounded-lg" style="background: linear-gradient(135deg, #f0f4ff, #e0e7ff);">
+                <p class="text-sm font-medium mb-1" style="color: #4a5568;">Jumlah Desa</p>
+                <p class="text-2xl font-bold" style="color: #667eea;">8 Desa</p>
+              </div>
+              <div class="text-center p-4 rounded-lg" style="background: linear-gradient(135deg, #f0f4ff, #e0e7ff);">
+                <p class="text-sm font-medium mb-1" style="color: #4a5568;">Kepadatan</p>
+                <p class="text-2xl font-bold" style="color: #667eea;">547/km²</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" class="mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <p class="text-center text-white text-sm">© 2024 Peta Interaktif Wilayah - Geographic Information System</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- QGIS OpenLayers Scripts -->
+  <script src="resources/qgis2web_expressions.js"></script>
+  <script src="./resources/functions.js"></script>
+  <script src="./resources/ol.js"></script>
+  <script src="resources/horsey.min.js"></script>
+  <script src="resources/ol-search-layer.js"></script>
+  <script src="./resources/ol-layerswitcher.js"></script>
+  <script src="resources/photon-geocoder-autocomplete.min.js"></script>
+  
+  <!-- Layer Data Scripts (21 Layers) -->
+  <script src="layers/Polygon_PwtBarat_2.js"></script>
+  <script src="layers/Jalan_3.js"></script>
+  <script src="layers/JalanRWRT_4.js"></script>
+  <script src="layers/JalanProvinsiKabupaten_5.js"></script>
+  <script src="layers/JalanDesa_6.js"></script>
+  <script src="layers/Rumah_2clipped_7.js"></script>
+  <script src="layers/Polygon_Rejasari_8.js"></script>
+  <script src="layers/Polygon_Pasirmuncang_9.js"></script>
+  <script src="layers/Polygon_Bantarsoka_10.js"></script>
+  <script src="layers/Polygon_Kober_11.js"></script>
+  <script src="layers/WilayahDesaPasirKidul_12.js"></script>
+  <script src="layers/KaranglewasLor_13.js"></script>
+  <script src="layers/Polygon_Kedungwuluh_14.js"></script>
+  <script src="layers/FasilitasKesehatan_15.js"></script>
+  <script src="layers/KantorPemerintahan_16.js"></script>
+  <script src="layers/RumahSaya_17.js"></script>
+  <script src="layers/RumahRT01_18.js"></script>
+  <script src="layers/RumahKetuaRW_19.js"></script>
+  <script src="layers/Point_20.js"></script>
+  <script src="layers/Makam_21.js"></script>
+  <script src="layers/Lapangan_22.js"></script>
+  
+  <!-- Style Scripts (21 Layers) -->
+  <script src="styles/Polygon_PwtBarat_2_style.js"></script>
+  <script src="styles/Jalan_3_style.js"></script>
+  <script src="styles/JalanRWRT_4_style.js"></script>
+  <script src="styles/JalanProvinsiKabupaten_5_style.js"></script>
+  <script src="styles/JalanDesa_6_style.js"></script>
+  <script src="styles/Rumah_2clipped_7_style.js"></script>
+  <script src="styles/Polygon_Rejasari_8_style.js"></script>
+  <script src="styles/Polygon_Pasirmuncang_9_style.js"></script>
+  <script src="styles/Polygon_Bantarsoka_10_style.js"></script>
+  <script src="styles/Polygon_Kober_11_style.js"></script>
+  <script src="styles/WilayahDesaPasirKidul_12_style.js"></script>
+  <script src="styles/KaranglewasLor_13_style.js"></script>
+  <script src="styles/Polygon_Kedungwuluh_14_style.js"></script>
+  <script src="styles/FasilitasKesehatan_15_style.js"></script>
+  <script src="styles/KantorPemerintahan_16_style.js"></script>
+  <script src="styles/RumahSaya_17_style.js"></script>
+  <script src="styles/RumahRT01_18_style.js"></script>
+  <script src="styles/RumahKetuaRW_19_style.js"></script>
+  <script src="styles/Point_20_style.js"></script>
+  <script src="styles/Makam_21_style.js"></script>
+  <script src="styles/Lapangan_22_style.js"></script>
+  
+  <!-- Layers Configuration -->
+  <script src="./layers/layers.js" type="text/javascript"></script>
+  <script src="./resources/Autolinker.min.js"></script>
+  <script src="./resources/qgis2web.js"></script>
+  
+  <!-- Custom Script for Mobile Menu & Header Animations -->
+  <script>
+    // Mobile menu toggle with animation
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', function() {
+        mobileMenu.classList.toggle('hidden');
+        
+        // Add rotation animation to button
+        if (!mobileMenu.classList.contains('hidden')) {
+          this.style.transform = 'rotate(180deg)';
+        } else {
+          this.style.transform = 'rotate(0deg)';
+        }
+      });
+    }
+    
+    // Add ripple effect on nav link click
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+        
+        ripple.style.cssText = `
+          position: absolute;
+          width: ${size}px;
+          height: ${size}px;
+          top: ${y}px;
+          left: ${x}px;
+          background: rgba(255, 255, 255, 0.5);
+          border-radius: 50%;
+          transform: scale(0);
+          animation: ripple 0.6s ease-out;
+          pointer-events: none;
+        `;
+        
+        this.appendChild(ripple);
+        
+        setTimeout(() => ripple.remove(), 600);
+      });
+    });
+    
+    // Add CSS for ripple animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes ripple {
+        to {
+          transform: scale(4);
+          opacity: 0;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // Parallax effect on scroll for header
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('header');
+      const currentScroll = window.pageYOffset;
+      
+      if (currentScroll > lastScroll && currentScroll > 80) {
+        // Scrolling down
+        header.style.transform = 'translateY(-100%)';
+        header.style.transition = 'transform 0.3s ease';
+      } else {
+        // Scrolling up
+        header.style.transform = 'translateY(0)';
+      }
+      
+      lastScroll = currentScroll;
+    });
+    
+    // Add shine effect to logo on hover
+    const logo = document.querySelector('header svg');
+    if (logo) {
+      logo.addEventListener('mouseenter', function() {
+        this.style.animation = 'bounceIn 0.6s ease-out';
+        setTimeout(() => {
+          this.style.animation = '';
+        }, 600);
+      });
+    }
+    
+    // Stagger animation for mobile menu items
+    const mobileMenuLinks = document.querySelectorAll('#mobile-menu a');
+    mobileMenuBtn?.addEventListener('click', () => {
+      if (!mobileMenu.classList.contains('hidden')) {
+        mobileMenuLinks.forEach((link, index) => {
+          link.style.animation = 'none';
+          setTimeout(() => {
+            link.style.animation = `fadeInLeft 0.4s ease-out ${index * 0.1}s backwards`;
+          }, 10);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

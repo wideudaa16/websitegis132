@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tentang - Peta Interaktif Wilayah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="tentang.css">
+</head>
+<body class="h-full">
+  <div id="app" class="h-full w-full flex flex-col" style="background: linear-gradient(to bottom right, #f0f4ff, #e0e7ff);">
+    <!-- Header -->
+    <header id="main-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" class="shadow-lg relative overflow-hidden">
+      <!-- Animated Background Pattern -->
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-0 left-0 w-32 h-32 bg-white rounded-full blur-3xl animate-blob"></div>
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white rounded-full blur-3xl animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-0 left-1/2 w-32 h-32 bg-white rounded-full blur-3xl animate-blob animation-delay-4000"></div>
+      </div>
+      
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 relative z-10">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3 header-logo">
+            <svg class="w-10 h-10 text-white animate-bounce-slow" fill="currentColor" viewbox="0 0 24 24">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+            </svg>
+            <h1 class="text-2xl font-bold text-white header-title">Peta Interaktif Wilayah</h1>
+          </div>
+          <nav class="hidden md:flex space-x-6 nav-menu">
+            <a href="index.html" class="nav-link text-white font-medium py-2 relative">Beranda</a>
+            <a href="desa.html" class="nav-link text-white font-medium py-2 relative">Desa</a>
+            <a href="kecamatan.html" class="nav-link text-white font-medium py-2 relative">Kecamatan</a>
+            <a href="tentang.html" class="nav-link text-white font-medium py-2 relative active">Tentang</a>
+          </nav>
+          <button id="mobile-menu-btn" class="md:hidden text-white hover-scale">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+        <nav id="mobile-menu" class="md:hidden mt-4 space-y-2 hidden mobile-nav-menu">
+          <a href="index.html" class="block nav-link text-white font-medium py-2">Beranda</a>
+          <a href="desa.html" class="block nav-link text-white font-medium py-2">Desa</a>
+          <a href="kecamatan.html" class="block nav-link text-white font-medium py-2">Kecamatan</a>
+          <a href="tentang.html" class="block nav-link text-white font-medium py-2 active">Tentang</a>
+        </nav>
+      </div>
+      
+      <!-- Animated wave at bottom -->
+      <div class="absolute bottom-0 left-0 right-0">
+        <svg class="wave-animation" viewBox="0 0 1440 100" xmlns="http://www.w3.org/2000/svg">
+          <path fill="rgba(255,255,255,0.1)" d="M0,32L48,37.3C96,43,192,53,288,56C384,59,480,53,576,48C672,43,768,37,864,42.7C960,48,1056,64,1152,69.3C1248,75,1344,69,1392,66.7L1440,64L1440,100L1392,100C1344,100,1248,100,1152,100C1056,100,960,100,864,100C768,100,672,100,576,100C480,100,384,100,288,100C192,100,96,100,48,100L0,100Z"></path>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+          <h2 class="text-5xl font-bold mb-4 hero-title" style="color: #667eea;">Tentang Kami</h2>
+          <p class="text-xl hero-subtitle" style="color: #4a5568;">Mengenal Lebih Dekat Pembuat & Tujuan Website</p>
+          <div class="mt-6 w-24 h-1 mx-auto rounded-full" style="background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);"></div>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="max-w-5xl mx-auto mb-12">
+          <div class="profile-card bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div class="profile-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+              <div class="profile-banner"></div>
+            </div>
+            
+            <div class="profile-content p-6 md:p-10">
+              <div class="flex flex-col md:flex-row gap-8">
+                <!-- Photo Container - Left Side -->
+                <div class="flex-shrink-0 flex justify-center md:justify-start">
+                  <div class="w-64 h-80 bg-gradient-to-br from-purple-100 to-blue-100 rounded-2xl shadow-lg overflow-hidden border-4 border-white relative group hover:shadow-2xl transition-all duration-300">
+                    <img src="img/profil.jpg" alt="Profile Photo" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <div class="absolute inset-0 bg-gradient-to-br from-purple-400 to-blue-500 flex items-center justify-center" style="display: none;">
+                      <div class="text-center text-white">
+                        <i class="fas fa-image text-6xl mb-4 opacity-50"></i>
+                        <p class="text-lg font-semibold">Foto Profil</p>
+                        <p class="text-sm opacity-75 mt-2 px-4">Letakkan foto di: img/profil.jpg</p>
+                      </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                      <div class="flex items-center justify-center gap-2 text-white">
+                        <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
+                          <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <span class="text-sm font-medium">Student</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Profile Info -->
+                <div class="flex-1">
+                  <!-- Name and Title -->
+                  <div class="mb-6">
+                    <h3 class="text-4xl font-bold mb-2" style="color: #667eea;">Septiana Widya Saputri</h3>
+                    <p class="text-lg mb-1" style="color: #764ba2;">
+                      <i class="fas fa-graduation-cap mr-2"></i>Mahasiswa Geographic Information System
+                    </p>
+                  </div>
+                  
+                  <!-- Info Grid - 2 Columns -->
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="info-item">
+                      <i class="fas fa-id-card info-icon"></i>
+                      <div>
+                        <p class="info-label">NIM</p>
+                        <p class="info-value">23SA21A132</p>
+                      </div>
+                    </div>
+                    <div class="info-item">
+                      <i class="fas fa-university info-icon"></i>
+                      <div>
+                        <p class="info-label">Universitas</p>
+                        <p class="info-value">Universitas Amikom Purwokerto</p>
+                      </div>
+                    </div>
+                    <div class="info-item">
+                      <i class="fas fa-book-open info-icon"></i>
+                      <div>
+                        <p class="info-label">Program Studi</p>
+                        <p class="info-value">Sistem Informasi</p>
+                      </div>
+                    </div>
+                    <div class="info-item">
+                      <i class="fas fa-calendar-alt info-icon"></i>
+                      <div>
+                        <p class="info-label">Angkatan</p>
+                        <p class="info-value">2023</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Social Media -->
+                  <div class="social-media">
+                    <h4 class="text-lg font-semibold mb-4 text-center lg:text-left" style="color: #667eea;">
+                      <i class="fas fa-link mr-2"></i>Hubungi Saya
+                    </h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      <a href="mailto:email@example.com" class="social-btn text-center justify-center">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email</span>
+                      </a>
+                      <a href="https://github.com/username" class="social-btn text-center justify-center" target="_blank">
+                        <i class="fab fa-github"></i>
+                        <span>GitHub</span>
+                      </a>
+                      <a href="https://linkedin.com/in/username" class="social-btn text-center justify-center" target="_blank">
+                        <i class="fab fa-linkedin"></i>
+                        <span>LinkedIn</span>
+                      </a>
+                      <a href="https://instagram.com/username" class="social-btn text-center justify-center" target="_blank">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project Purpose Section -->
+        <div class="max-w-5xl mx-auto mb-12">
+          <div class="purpose-card bg-white rounded-2xl shadow-xl p-8 md:p-12">
+            <div class="flex flex-col md:flex-row items-center md:items-start gap-4 mb-6">
+              <div class="purpose-icon flex-shrink-0">
+                <i class="fas fa-bullseye"></i>
+              </div>
+              <div>
+                <h3 class="text-3xl font-bold text-center md:text-left" style="color: #667eea;">Tujuan Pembuatan Website</h3>
+              </div>
+            </div>
+            
+            <div class="purpose-content">
+              <p class="text-lg leading-relaxed mb-6" style="color: #4a5568;">
+                Website <span class="highlight">Peta Interaktif Wilayah</span> ini dikembangkan sebagai bagian dari tugas akhir mata kuliah 
+                <span class="highlight">Geographic Information System (GIS)</span>. Proyek ini bertujuan untuk mengintegrasikan teknologi 
+                pemetaan modern dengan sistem informasi geografis yang dapat diakses secara online.
+              </p>
+              
+              <div class="objectives-list">
+                <div class="objective-item">
+                  <div class="objective-number">01</div>
+                  <div class="objective-content">
+                    <h4 class="objective-title">Visualisasi Data Geografis</h4>
+                    <p class="objective-desc">Menyajikan data wilayah desa dan kecamatan dalam bentuk peta interaktif yang mudah dipahami dan diakses oleh masyarakat luas.</p>
+                  </div>
+                </div>
+                
+                <div class="objective-item">
+                  <div class="objective-number">02</div>
+                  <div class="objective-content">
+                    <h4 class="objective-title">Integrasi QGIS</h4>
+                    <p class="objective-desc">Mengintegrasikan hasil analisis dan pemetaan dari QGIS ke dalam platform web yang responsif dan user-friendly.</p>
+                  </div>
+                </div>
+                
+                <div class="objective-item">
+                  <div class="objective-number">03</div>
+                  <div class="objective-content">
+                    <h4 class="objective-title">Aksesibilitas Informasi</h4>
+                    <p class="objective-desc">Memudahkan akses informasi geografis dan administratif wilayah untuk keperluan penelitian, perencanaan, dan pengambilan keputusan.</p>
+                  </div>
+                </div>
+                
+                <div class="objective-item">
+                  <div class="objective-number">04</div>
+                  <div class="objective-content">
+                    <h4 class="objective-title">Pembelajaran Teknologi</h4>
+                    <p class="objective-desc">Mengaplikasikan pengetahuan tentang GIS, web mapping, dan pengembangan web modern dalam satu proyek yang komprehensif.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="max-w-5xl mx-auto mb-12">
+          <div class="features-card bg-white rounded-2xl shadow-xl p-8 md:p-12">
+            <div class="text-center mb-10">
+              <h3 class="text-3xl font-bold mb-3" style="color: #667eea;">
+                <i class="fas fa-star mr-3"></i>Fitur Unggulan
+              </h3>
+              <p class="text-lg" style="color: #4a5568;">Teknologi dan kemampuan yang diterapkan dalam website ini</p>
+            </div>
+            
+            <div class="features-grid">
+              <div class="feature-card">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                  <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <h4 class="feature-title">Peta Interaktif</h4>
+                <p class="feature-desc">Peta yang dapat di-zoom, di-pan, dan menampilkan informasi detail saat diklik</p>
+              </div>
+              
+              <div class="feature-card">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                  <i class="fas fa-layer-group"></i>
+                </div>
+                <h4 class="feature-title">Multi Layer</h4>
+                <p class="feature-desc">Dukungan untuk multiple layers dari data QGIS dengan kontrol layer yang mudah</p>
+              </div>
+              
+              <div class="feature-card">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                  <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h4 class="feature-title">Responsive Design</h4>
+                <p class="feature-desc">Tampilan optimal di semua perangkat - desktop, tablet, dan smartphone</p>
+              </div>
+              
+              <div class="feature-card">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                  <i class="fas fa-database"></i>
+                </div>
+                <h4 class="feature-title">Data Real-time</h4>
+                <p class="feature-desc">Informasi wilayah yang dapat diperbarui dan ditampilkan secara real-time</p>
+              </div>
+              
+              <div class="feature-card">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                  <i class="fas fa-search-location"></i>
+                </div>
+                <h4 class="feature-title">Pencarian Lokasi</h4>
+                <p class="feature-desc">Fitur pencarian untuk menemukan lokasi spesifik dengan cepat dan akurat</p>
+              </div>
+              
+              <div class="feature-card">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                  <i class="fas fa-chart-bar"></i>
+                </div>
+                <h4 class="feature-title">Visualisasi Data</h4>
+                <p class="feature-desc">Tampilan data statistik dan demografis dalam format yang mudah dipahami</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tech Stack Section -->
+        <div class="max-w-5xl mx-auto mb-12">
+          <div class="tech-card bg-white rounded-2xl shadow-xl p-8 md:p-12">
+            <div class="text-center mb-10">
+              <h3 class="text-3xl font-bold mb-3" style="color: #667eea;">
+                <i class="fas fa-code mr-3"></i>Teknologi yang Digunakan
+              </h3>
+            </div>
+            
+            <div class="tech-grid">
+              <div class="tech-item">
+                <i class="fas fa-map tech-icon"></i>
+                <span>QGIS</span>
+              </div>
+              <div class="tech-item">
+                <i class="fab fa-html5 tech-icon"></i>
+                <span>HTML5</span>
+              </div>
+              <div class="tech-item">
+                <i class="fab fa-css3-alt tech-icon"></i>
+                <span>CSS3</span>
+              </div>
+              <div class="tech-item">
+                <i class="fab fa-js tech-icon"></i>
+                <span>JavaScript</span>
+              </div>
+              <div class="tech-item">
+                <i class="fas fa-leaf tech-icon"></i>
+                <span>Leaflet.js</span>
+              </div>
+              <div class="tech-item">
+                <i class="fas fa-wind tech-icon"></i>
+                <span>Tailwind CSS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline Section -->
+        <div class="max-w-5xl mx-auto">
+          <div class="timeline-card bg-white rounded-2xl shadow-xl p-8 md:p-12">
+            <div class="text-center mb-10">
+              <h3 class="text-3xl font-bold mb-3" style="color: #667eea;">
+                <i class="fas fa-history mr-3"></i>Timeline Pengembangan
+              </h3>
+            </div>
+            
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <h4 class="timeline-title">Riset & Perencanaan</h4>
+                  <p class="timeline-desc">Analisis kebutuhan, pengumpulan data geografis, dan perancangan struktur website</p>
+                </div>
+              </div>
+              
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <h4 class="timeline-title">Desain Interface</h4>
+                  <p class="timeline-desc">Pembuatan wireframe, mockup, dan desain user interface yang user-friendly</p>
+                </div>
+              </div>
+              
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <h4 class="timeline-title">Pengolahan Data QGIS</h4>
+                  <p class="timeline-desc">Digitasi peta, analisis spasial, dan export ke format web-compatible</p>
+                </div>
+              </div>
+              
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <h4 class="timeline-title">Development</h4>
+                  <p class="timeline-desc">Coding, integrasi peta, dan implementasi fitur-fitur interaktif</p>
+                </div>
+              </div>
+              
+              <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <h4 class="timeline-title">Testing & Launch</h4>
+                  <p class="timeline-desc">Quality assurance, bug fixing, dan peluncuran website</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" class="mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <p class="text-center text-white text-sm">© 2025 Peta Interaktif Wilayah - Geographic Information System</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // General Script - Mobile Menu Toggle and Animations
+    document.addEventListener('DOMContentLoaded', function() {
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', function() {
+          mobileMenu.classList.toggle('hidden');
+        });
+      }
+
+      // Scroll effect for header
+      const header = document.querySelector('#main-header');
+      if (header) {
+        window.addEventListener('scroll', function() {
+          if (window.scrollY > 10) {
+            header.classList.add('scrolled');
+          } else {
+            header.classList.remove('scrolled');
+          }
+        });
+      }
+      
+      // Mobile menu animation
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', function() {
+          const isHidden = mobileMenu.classList.contains('hidden');
+          if (isHidden) {
+            mobileMenu.classList.remove('hidden');
+            // Trigger reflow
+            mobileMenu.offsetHeight;
+            mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
+            mobileMenu.style.opacity = '1';
+          } else {
+            mobileMenu.style.maxHeight = '0';
+            mobileMenu.style.opacity = '0';
+            setTimeout(() => {
+              mobileMenu.classList.add('hidden');
+            }, 300);
+          }
+        });
+      }
+
+      // Intersection Observer for scroll animations
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      };
+
+      const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }
+        });
+      }, observerOptions);
+
+      // Observe all cards and sections
+      const elementsToAnimate = document.querySelectorAll('.profile-card, .purpose-card, .features-card, .tech-card, .timeline-card');
+      elementsToAnimate.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+      });
+
+      // Counter animation for objective numbers
+      const observerNumbers = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !entry.target.classList.contains('counted')) {
+            entry.target.classList.add('counted');
+            animateNumber(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      const objectiveNumbers = document.querySelectorAll('.objective-number');
+      objectiveNumbers.forEach(num => observer.observe(num));
+
+      function animateNumber(element) {
+        const targetNumber = parseInt(element.textContent);
+        let currentNumber = 0;
+        const duration = 1000;
+        const increment = targetNumber / (duration / 16);
+
+        const timer = setInterval(() => {
+          currentNumber += increment;
+          if (currentNumber >= targetNumber) {
+            element.textContent = String(targetNumber).padStart(2, '0');
+            clearInterval(timer);
+          } else {
+            element.textContent = String(Math.floor(currentNumber)).padStart(2, '0');
+          }
+        }, 16);
+      }
+
+      // Parallax effect for profile banner
+      const profileBanner = document.querySelector('.profile-banner');
+      if (profileBanner) {
+        window.addEventListener('scroll', function() {
+          const scrolled = window.pageYOffset;
+          const rate = scrolled * 0.3;
+          profileBanner.style.transform = `translateY(${rate}px)`;
+        });
+      }
+
+      // Typing effect for hero title
+      const heroTitle = document.querySelector('.hero-title');
+      if (heroTitle) {
+        const text = heroTitle.textContent;
+        heroTitle.textContent = '';
+        heroTitle.style.opacity = '1';
+        let i = 0;
+        
+        const typingEffect = setInterval(() => {
+          if (i < text.length) {
+            heroTitle.textContent += text.charAt(i);
+            i++;
+          } else {
+            clearInterval(typingEffect);
+          }
+        }, 100);
+      }
+
+      // Smooth reveal for info items
+      const infoItems = document.querySelectorAll('.info-item');
+      infoItems.forEach((item, index) => {
+        setTimeout(() => {
+          item.style.opacity = '1';
+          item.style.transform = 'translateX(0)';
+        }, index * 100);
+      });
+
+      // Floating animation for social buttons
+      const socialButtons = document.querySelectorAll('.social-btn');
+      socialButtons.forEach((btn, index) => {
+        btn.style.animationDelay = `${index * 0.1}s`;
+        btn.classList.add('float-animation');
+      });
+
+      // Feature cards stagger animation
+      const featureCards = document.querySelectorAll('.feature-card');
+      const featureObserver = new IntersectionObserver(function(entries) {
+        entries.forEach((entry, index) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              entry.target.style.opacity = '1';
+              entry.target.style.transform = 'translateY(0) scale(1)';
+            }, index * 100);
+          }
+        });
+      }, observerOptions);
+
+      featureCards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px) scale(0.9)';
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        featureObserver.observe(card);
+      });
+
+      // Tech items flip animation
+      const techItems = document.querySelectorAll('.tech-item');
+      const techObserver = new IntersectionObserver(function(entries) {
+        entries.forEach((entry, index) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              entry.target.style.opacity = '1';
+              entry.target.style.transform = 'rotateY(0deg) scale(1)';
+            }, index * 80);
+          }
+        });
+      }, observerOptions);
+
+      techItems.forEach(item => {
+        item.style.opacity = '0';
+        item.style.transform = 'rotateY(-90deg) scale(0.8)';
+        item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        techObserver.observe(item);
+      });
+
+      // Timeline progressive reveal
+      const timelineItems = document.querySelectorAll('.timeline-item');
+      const timelineObserver = new IntersectionObserver(function(entries) {
+        entries.forEach((entry, index) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              entry.target.style.opacity = '1';
+              entry.target.style.transform = 'translateX(0)';
+            }, index * 150);
+          }
+        });
+      }, observerOptions);
+
+      timelineItems.forEach(item => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateX(-30px)';
+        item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        timelineObserver.observe(item);
+      });
+
+      // Photo frame animation
+      const photoContainer = document.querySelector('.profile-content');
+      if (photoContainer) {
+        setTimeout(() => {
+          const photoBox = photoContainer.querySelector('.flex-shrink-0 > div');
+          if (photoBox) {
+            photoBox.style.opacity = '1';
+            photoBox.style.transform = 'scale(1) rotateY(0deg)';
+          }
+        }, 300);
+      }
+
+      // Add shine effect to profile card
+      const profileCard = document.querySelector('.profile-card');
+      if (profileCard) {
+        profileCard.addEventListener('mousemove', function(e) {
+          const rect = profileCard.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          
+          const shine = profileCard.querySelector('.profile-card::before') || document.createElement('div');
+          shine.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.2), transparent)`;
+        });
+      }
+    });
+
+    // Add floating animation class
+    const style = document.createElement('style');
+    style.textContent = `
+      /* Header Animations */
+      @keyframes blob {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        25% { transform: translate(20px, -20px) scale(1.1); }
+        50% { transform: translate(-20px, 20px) scale(0.9); }
+        75% { transform: translate(20px, 20px) scale(1.05); }
+      }
+      
+      .animate-blob {
+        animation: blob 8s infinite;
+      }
+      
+      .animation-delay-2000 {
+        animation-delay: 2s;
+      }
+      
+      .animation-delay-4000 {
+        animation-delay: 4s;
+      }
+      
+      @keyframes bounce-slow {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+      }
+      
+      .animate-bounce-slow {
+        animation: bounce-slow 3s ease-in-out infinite;
+      }
+      
+      @keyframes wave {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      
+      .wave-animation {
+        animation: wave 15s linear infinite;
+      }
+      
+      @keyframes slideInFromLeft {
+        0% {
+          opacity: 0;
+          transform: translateX(-50px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      
+      @keyframes slideInFromRight {
+        0% {
+          opacity: 0;
+          transform: translateX(50px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      
+      @keyframes fadeInDown {
+        0% {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      .header-logo {
+        animation: slideInFromLeft 0.8s ease-out;
+      }
+      
+      .header-title {
+        animation: fadeInDown 0.8s ease-out 0.2s backwards;
+      }
+      
+      .nav-menu a {
+        animation: fadeInDown 0.6s ease-out backwards;
+      }
+      
+      .nav-menu a:nth-child(1) { animation-delay: 0.3s; }
+      .nav-menu a:nth-child(2) { animation-delay: 0.4s; }
+      .nav-menu a:nth-child(3) { animation-delay: 0.5s; }
+      .nav-menu a:nth-child(4) { animation-delay: 0.6s; }
+      
+      .nav-link::before {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 3px;
+        background: white;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 2px;
+      }
+      
+      .nav-link:hover::before,
+      .nav-link.active::before {
+        width: 100%;
+      }
+      
+      .nav-link {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .nav-link:hover {
+        transform: translateY(-2px);
+        text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      }
+      
+      .nav-link.active {
+        font-weight: 700;
+      }
+      
+      .hover-scale {
+        transition: transform 0.3s ease;
+      }
+      
+      .hover-scale:hover {
+        transform: scale(1.1) rotate(90deg);
+      }
+      
+      #main-header {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      #main-header.scrolled {
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+      
+      .mobile-nav-menu a {
+        animation: slideInFromRight 0.4s ease-out backwards;
+      }
+      
+      .mobile-nav-menu a:nth-child(1) { animation-delay: 0.1s; }
+      .mobile-nav-menu a:nth-child(2) { animation-delay: 0.2s; }
+      .mobile-nav-menu a:nth-child(3) { animation-delay: 0.3s; }
+      .mobile-nav-menu a:nth-child(4) { animation-delay: 0.4s; }
+      
+      @keyframes float-btn {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+      }
+      .float-animation {
+        animation: float-btn 3s ease-in-out infinite;
+      }
+      
+      @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.3); }
+        50% { box-shadow: 0 0 30px rgba(102, 126, 234, 0.6); }
+      }
+      
+      .profile-card:hover {
+        animation: pulse-glow 2s ease-in-out infinite;
+      }
+      
+      @keyframes slide-in-bounce {
+        0% {
+          opacity: 0;
+          transform: translateX(-100px);
+        }
+        60% {
+          opacity: 1;
+          transform: translateX(10px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+      
+      .info-item {
+        animation: slide-in-bounce 0.6s ease-out backwards;
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>

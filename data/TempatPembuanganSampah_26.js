@@ -1,0 +1,1 @@
+var json_TempatPembuanganSampah_26 = {"type":"FeatureCollection","name":"TempatPembuanganSampah_26","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"id":"1","Nama":"KSM Ceria"},"geometry":{"type":"Point","coordinates":[109.205404038250208,-7.420199266000386]}}]}

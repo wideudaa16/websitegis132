@@ -1,0 +1,1 @@
+var json_KantorPemerintahan_16 = {"type":"FeatureCollection","name":"KantorPemerintahan_16","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"id":"1","Nama":"Kantor Kelurahan Pasir Kidul"},"geometry":{"type":"Point","coordinates":[109.206407160838722,-7.419788720599553]}}]}

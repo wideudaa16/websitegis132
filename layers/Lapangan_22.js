@@ -1,0 +1,1 @@
+var json_Lapangan_22 = {"type":"FeatureCollection","name":"Lapangan_22","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"id":"1","Nama":"Lapangan Desa Pasir Kidul"},"geometry":{"type":"Point","coordinates":[109.205730093228624,-7.419660408912277]}}]}

@@ -1,0 +1,1 @@
+var json_RumahSaya_17 = {"type":"FeatureCollection","name":"RumahSaya_17","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"id":"1","Nama Desa":"Rumah Septiana Widya","RW":"01","RT":"01"},"geometry":{"type":"Point","coordinates":[109.207167894950175,-7.420933094765212]}}]}

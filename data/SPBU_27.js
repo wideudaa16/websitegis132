@@ -1,0 +1,1 @@
+var json_SPBU_27 = {"type":"FeatureCollection","name":"SPBU_27","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"id":"1","Nama":"SPBU Karanglewas"},"geometry":{"type":"Point","coordinates":[109.204412376039457,-7.420738004987303]}}]}
